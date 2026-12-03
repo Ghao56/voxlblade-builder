@@ -433,13 +433,23 @@ function calcMonkWeapon(gloveName: string, essenceName: string, shrineActive = f
 }
 
 /** Resolves a build's active weapon (monk or blade/handle) in one place. */
+// shortcut: single-slot cache assumes callers never mutate the result; upgrade if results become mutable.
+let _lastBuildWeaponKey = ''
+let _lastBuildWeapon: WeaponResult | null = null
+
 export function calcBuildWeapon(build: BuildState): WeaponResult | null {
-  if (isMonkGuild(build.guild)) {
-    return (build.monkGlove || build.monkEssence)
-      ? calcMonkWeapon(build.monkGlove, build.monkEssence, build.shrineActive, build.guildRank)
-      : null
-  }
-  return (build.weaponBlade || build.weaponHandle)
-    ? calcWeapon(build.weaponBlade, build.weaponHandle, build.shrineActive)
-    : null
+  const monk = isMonkGuild(build.guild)
+  const key = monk
+    ? `m|${build.monkGlove}|${build.monkEssence}|${build.shrineActive}|${build.guildRank}`
+    : `w|${build.weaponBlade}|${build.weaponHandle}|${build.shrineActive}`
+  if (key === _lastBuildWeaponKey) return _lastBuildWeapon
+  _lastBuildWeaponKey = key
+  _lastBuildWeapon = monk
+    ? ((build.monkGlove || build.monkEssence)
+        ? calcMonkWeapon(build.monkGlove, build.monkEssence, build.shrineActive, build.guildRank)
+        : null)
+    : ((build.weaponBlade || build.weaponHandle)
+        ? calcWeapon(build.weaponBlade, build.weaponHandle, build.shrineActive)
+        : null)
+  return _lastBuildWeapon
 }

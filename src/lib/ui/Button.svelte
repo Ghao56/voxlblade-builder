@@ -39,30 +39,27 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: var(--space-1);
-    padding: var(--space-1) var(--space-3);
+    gap: 6px;
+    padding: 5px 12px;
     border-radius: var(--radius-sm);
     border: 1px solid var(--border);
-    background: var(--surface3);
+    background: var(--surface2);
     color: var(--ink-muted);
     font-family: var(--font-body);
-    font-size: var(--text-sm);
-    font-weight: var(--weight-bold);
-    letter-spacing: 0.02em;
+    font-size: .76rem;
+    font-weight: 500;
+    letter-spacing: 0;
     cursor: pointer;
     white-space: nowrap;
-    transition: background-color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out), opacity var(--duration-fast) var(--ease-out);
+    transition: background-color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out), opacity var(--duration-fast) var(--ease-out);
   }
   .ui-btn:hover {
-    background: var(--surface4);
+    background: var(--surface3);
     border-color: var(--border-hover);
     color: var(--ink);
   }
   .ui-btn:active {
-    transform: scale(0.97);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .ui-btn:active { transform: none; }
+    background: var(--surface4);
   }
   .ui-btn:focus-visible {
     outline: 2px solid var(--accent);
@@ -75,79 +72,37 @@
 
   /* Sizes */
   .ui-btn--sm {
-    padding: var(--space-0-5) var(--space-2);
+    padding: 2px 8px;
     font-size: var(--text-2xs);
   }
   .ui-btn--lg {
-    padding: var(--space-2) var(--space-4);
+    padding: 8px 16px;
     font-size: var(--text-sm-plus);
   }
 
-  /* Variants */
-  .ui-btn--positive {
-    background: rgba(74,222,128,0.08);
-    border-color: rgba(74,222,128,0.25);
-    color: var(--accent);
-  }
-  .ui-btn--positive:hover {
-    background: rgba(74,222,128,0.18);
-    border-color: rgba(74,222,128,0.5);
-  }
-  .ui-btn--positive.ui-btn--active {
-    background: rgba(74,222,128,0.18);
-    border-color: rgba(74,222,128,0.55);
-  }
+  /* Variants: semantic text only, chrome stays neutral */
+  .ui-btn--positive { color: var(--accent); }
+  .ui-btn--positive:hover { color: var(--accent); }
+  .ui-btn--positive.ui-btn--active { color: var(--accent); border-color: var(--accent-dim); }
 
-  .ui-btn--negative {
-    background: rgba(248,113,113,0.08);
-    border-color: rgba(248,113,113,0.25);
-    color: var(--neg);
-  }
-  .ui-btn--negative:hover {
-    background: rgba(248,113,113,0.18);
-    border-color: rgba(248,113,113,0.5);
-  }
-  .ui-btn--negative.ui-btn--active {
-    background: rgba(248,113,113,0.18);
-    border-color: rgba(248,113,113,0.55);
-  }
+  .ui-btn--negative { color: var(--neg); }
+  .ui-btn--negative:hover { color: var(--neg); }
+  .ui-btn--negative.ui-btn--active { color: var(--neg); border-color: var(--neg-dim); }
 
-  .ui-btn--warning {
-    background: rgba(245,158,11,0.08);
-    border-color: rgba(245,158,11,0.25);
-    color: var(--accent2);
-  }
-  .ui-btn--warning:hover {
-    background: rgba(245,158,11,0.18);
-    border-color: rgba(245,158,11,0.5);
-  }
-  .ui-btn--warning.ui-btn--active {
-    background: rgba(245,158,11,0.18);
-    border-color: rgba(245,158,11,0.55);
-  }
+  .ui-btn--warning { color: var(--accent2); }
+  .ui-btn--warning:hover { color: var(--accent2); }
+  .ui-btn--warning.ui-btn--active { color: var(--accent2); border-color: var(--accent2); }
 
-  .ui-btn--info {
-    background: rgba(56,189,248,0.08);
-    border-color: rgba(56,189,248,0.2);
-    color: var(--infusion);
-  }
-  .ui-btn--info:hover {
-    background: rgba(56,189,248,0.18);
-    border-color: rgba(56,189,248,0.45);
-  }
-  .ui-btn--info.ui-btn--active {
-    background: rgba(56,189,248,0.18);
-    border-color: rgba(56,189,248,0.55);
-  }
+  .ui-btn--info { color: var(--infusion); }
+  .ui-btn--info:hover { color: var(--infusion); }
+  .ui-btn--info.ui-btn--active { color: var(--infusion); border-color: var(--infusion-border); }
 
   .ui-btn--neutral {
-    background: rgba(255,255,255,0.05);
-    border-color: rgba(255,255,255,0.12);
+    background: transparent;
     color: var(--ink-muted);
   }
   .ui-btn--neutral:hover {
-    background: rgba(255,255,255,0.1);
-    border-color: rgba(255,255,255,0.2);
+    background: var(--surface3);
     color: var(--ink);
   }
 </style>

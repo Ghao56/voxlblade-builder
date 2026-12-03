@@ -92,8 +92,8 @@
   $: thumbPos  = fillFrac * 100
   $: thresholdFrac = hpThreshold != null ? Math.min(1, (effectiveMaxHP / baseMaxHP) * (hpThreshold / 100)) : 0
 
-  $: barColor = fillPct > 50 ? '#4ade80' : fillPct > 25 ? '#facc15' : '#f87171'
-  $: barGlow  = fillPct > 50 ? 'rgba(74,222,128,0.5)' : fillPct > 25 ? 'rgba(250,204,21,0.5)' : 'rgba(248,113,113,0.5)'
+  $: barColor = fillPct > 50 ? '#58c98a' : fillPct > 25 ? '#d6b05a' : '#e0736f'
+  $: barGlow  = fillPct > 50 ? 'rgba(88,201,138,0.35)' : fillPct > 25 ? 'rgba(214,176,90,0.35)' : 'rgba(224,115,111,0.35)'
 </script>
 
 <svelte:window on:mousemove={onMouseMove} on:mouseup={onMouseUp} />
@@ -127,12 +127,12 @@
         <span class="lb-hp-sep">/</span>
         <span class="lb-hp-max">{effectiveMaxHP}</span>
         {#if shieldCount > 0}
-          <Badge color="#22d3ee" size="xs" title="Max shield HP (temporary HP){protToShield > 0 ? ` — includes +${protToShield} from Protection` : ''}">
+          <Badge color="#58a6d8" size="xs" title="Max shield HP (temporary HP){protToShield > 0 ? ` — includes +${protToShield} from Protection` : ''}">
             <i class="fa fa-shield"></i> +{shieldCount}
           </Badge>
         {/if}
         {#if hpLoss < 0}
-          <Badge color="#f87171" size="xs" title="Negative Protection lowers max HP — shield does not offset it">
+          <Badge color="#e0736f" size="xs" title="Negative Protection lowers max HP — shield does not offset it">
             <i class="fa fa-warning"></i> {hpLoss} max HP
           </Badge>
         {/if}
@@ -187,53 +187,51 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    font-family: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
+    font-family: var(--font-body);
   }
 
   .lb-lv-block {
     display: flex;
     align-items: center;
     gap: 4px;
-    background: rgba(74,222,128,0.08);
-    border: 1px solid rgba(74,222,128,0.28);
-    border-radius: 7px;
-    padding: 3px 8px 3px 7px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 4px 8px;
     flex-shrink: 0;
   }
   .lb-lv-label {
-    font-size: .55rem;
-    font-weight: 800;
-    letter-spacing: .18em;
-    text-transform: uppercase;
-    color: #4ade80;
-    opacity: .7;
+    font-size: .68rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--ink-dim);
   }
   .lb-lv-num {
-    font-family: 'Courier New', 'Lucida Console', monospace;
-    font-size: .95rem;
-    font-weight: 800;
-    color: #4ade80;
+    font-family: var(--font-mono);
+    font-size: .9rem;
+    font-weight: 600;
+    color: var(--ink);
     background: none;
     border: none;
     padding: 0;
     cursor: pointer;
-    min-width: 28px;
+    min-width: 24px;
     text-align: center;
     line-height: 1;
-    letter-spacing: .04em;
     transition: color .12s;
   }
   .lb-lv-num:hover {
-    color: #86efac;
+    color: var(--accent);
   }
   .lb-lv-input {
-    font-family: 'Courier New', monospace;
-    font-size: .9rem;
-    font-weight: 800;
-    color: #4ade80;
-    background: rgba(74,222,128,0.1);
-    border: 1px solid rgba(74,222,128,0.4);
-    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: .86rem;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--surface3);
+    border: 1px solid var(--border-hover);
+    border-radius: var(--radius-xs);
     width: 44px;
     text-align: center;
     padding: 1px 3px;
@@ -259,61 +257,55 @@
     gap: 6px;
   }
   .lb-bar-label {
-    font-size: .52rem;
-    font-weight: 800;
-    letter-spacing: .2em;
-    text-transform: uppercase;
-    color: #8a8d85;
+    font-size: .68rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--ink-dim);
     flex-shrink: 0;
   }
   .lb-hp-nums {
     display: flex;
     align-items: center;
-    gap: 3px;
-    font-family: 'Courier New', monospace;
-    font-size: .68rem;
-    font-weight: 800;
+    gap: 4px;
+    font-family: var(--font-mono);
+    font-size: .72rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
   }
   .lb-hp-cur  { 
     color: var(--bar-color);
     transition: color .2s; 
   }
-  .lb-hp-sep  { color: rgba(138,141,133,0.35); }
-  .lb-hp-max  { color: #8a8d85; }
+  .lb-hp-sep  { color: var(--ink-dim); }
+  .lb-hp-max  { color: var(--ink-dim); }
 
   .lb-bar-track {
     position: relative;
-    height: 14px;
+    height: 12px;
     width: 150px;
     border-radius: 3px;
-    background: rgba(0,0,0,0.55);
-    border: 1px solid rgba(255,255,255,0.1);
+    background: var(--surface3);
+    border: 1px solid var(--border);
     cursor: grab;
     overflow: hidden;
-    box-shadow:
-      inset 0 1px 0 rgba(0,0,0,0.6),
-      inset 0 -1px 0 rgba(255,255,255,0.06);
-    transition: box-shadow .15s ease, border-color .15s ease;
+    box-shadow: inset 0 1px 0 rgba(0,0,0,0.35);
+    transition: border-color .15s ease;
   }
   .lb-bar-track:hover {
-    border-color: color-mix(in srgb, var(--bar-color) 45%, transparent);
-    box-shadow:
-      inset 0 1px 0 rgba(0,0,0,0.6),
-      inset 0 -1px 0 rgba(255,255,255,0.06),
-      0 0 9px color-mix(in srgb, var(--bar-glow) 40%, transparent);
+    border-color: var(--border-hover);
+    box-shadow: inset 0 1px 0 rgba(0,0,0,0.35);
   }
   .lb-bar-track:active {
     cursor: grabbing;
-    box-shadow:
-      inset 0 2px 4px rgba(0,0,0,0.55),
-      0 0 5px color-mix(in srgb, var(--bar-glow) 25%, transparent);
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.45);
   }
 
   .lb-bar-lost {
     position: absolute;
     right: 0; top: 0; bottom: 0;
-    background: rgb(248 113 113);
-    border-left: 1.5px solid rgb(248 113 113);
+    background: var(--neg);
+    border-left: 1.5px solid var(--neg);
     z-index: 0;
     overflow: hidden;
     transition: width var(--duration-smooth) var(--ease-out);
@@ -326,9 +318,7 @@
     min-width: 0;
     overflow: hidden;
     z-index: 2;
-    filter: saturate(1.15) brightness(1.05);
     background: var(--bar-color);
-    box-shadow: 0 0 8px var(--bar-glow), inset 0 1px 0 rgba(255,255,255,0.22);
     transition: width var(--duration-smooth) var(--ease-out),
                 background var(--duration-normal) var(--ease-out);
   }
@@ -336,8 +326,8 @@
   .lb-bar-shield {
     position: absolute;
     left: 0; top: 0; bottom: 0;
-    background: rgba(56,189,248);
-    border-right: 2px solid rgba(56,189,248);
+    background: var(--infusion);
+    border-right: 2px solid var(--infusion);
     z-index: 3;
     overflow: hidden;
     pointer-events: none;
@@ -347,23 +337,12 @@
   .lb-bar-shine {
     position: absolute;
     top: 0; left: 0; right: 0;
-    height: 4px;
-    background: linear-gradient(to bottom, rgba(255,255,255,0.26), transparent);
+    height: 3px;
+    background: linear-gradient(to bottom, rgba(255,255,255,0.16), transparent);
     border-radius: 2px 2px 0 0;
   }
   
-  .lb-shield-shimmer {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.12), transparent 100%);
-    animation: shieldShimmer 2.6s ease-in-out infinite;
-  }
-  
-  @keyframes shieldShimmer {
-    0%   { transform: translateX(-100%); }
-    55%  { transform: translateX(120%); }
-    100% { transform: translateX(120%); }
-  }
+  .lb-shield-shimmer { display: none; }
 
   .lb-bar-notches {
     position: absolute;
@@ -383,46 +362,42 @@
     position: absolute;
     top: 0; bottom: 0;
     width: 2px;
-    background: rgba(251,191,36,0.85);
+    background: var(--accent2);
     transform: translateX(-50%);
     z-index: 6;
     pointer-events: none;
-    box-shadow: 0 0 6px rgba(251,191,36,0.6);
   }
 
   .lb-thumb {
     position: absolute;
     top: 50%;
     transform: translate(-50%, -50%);
-    width: 8px;
-    height: 20px;
+    width: 6px;
+    height: 18px;
     border-radius: 2px;
-    background: rgba(13,15,14,0.92);
+    background: var(--surface);
     border: 1.5px solid var(--bar-color);
-    box-shadow: 0 0 6px var(--bar-glow);
     z-index: 5;
     pointer-events: none;
-    transition: box-shadow .2s,
-                transform .15s ease,
+    transition: transform .15s ease,
                 left var(--duration-smooth) var(--ease-out),
                 border-color var(--duration-normal) var(--ease-out);
   }
-  /* grip dots ⠿ — vertical 3-dot slider grip carved into the thumb */
+  /* grip dots — vertical 3-dot slider grip carved into the thumb */
   .lb-thumb::after {
     content: '';
     position: absolute;
     inset: 2px 0;
-    background-image: radial-gradient(circle, rgba(255,255,255,0.55) 0.8px, transparent 1.2px);
+    background-image: radial-gradient(circle, rgba(255,255,255,0.4) 0.8px, transparent 1.2px);
     background-size: 100% 4px;
     background-repeat: repeat-y;
     background-position: center top;
   }
   .lb-bar-track:hover .lb-thumb {
-    transform: translate(-50%, -50%) scale(1.15);
-    box-shadow: 0 0 10px var(--bar-glow);
+    transform: translate(-50%, -50%);
   }
   .lb-bar-track:active .lb-thumb {
-    transform: translate(-50%, -50%) scale(1);
+    transform: translate(-50%, -50%);
   }
   @media (prefers-reduced-motion: reduce) {
     .lb-thumb { transition: box-shadow .2s; }

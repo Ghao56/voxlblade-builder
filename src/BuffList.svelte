@@ -706,24 +706,24 @@ $: groupedBuffs = (() => {
     border-bottom: 2px solid transparent;
     margin-bottom: -1px;
     color: var(--ink-muted, #8a8d85);
-    font-size: .72rem;
-    font-weight: 700;
-    letter-spacing: .08em;
-    text-transform: uppercase;
+    font-size: .76rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
     cursor: pointer;
     transition: background-color .15s, border-color .15s, color .15s, box-shadow .15s, transform .15s, opacity .15s;
     font-family: inherit;
   }
   .bl-tab:hover { color: var(--ink, #e8e4da); }
   .bl-tab--active {
-    color: #4ade80;
-    border-bottom-color: #4ade80;
-    background: rgba(74,222,128,.04);
+    color: var(--accent, #58c98a);
+    border-bottom-color: var(--accent, #58c98a);
+    background: transparent;
   }
   .bl-tab--active:nth-child(2) {
-    color: #f87171;
-    border-bottom-color: #f87171;
-    background: rgba(248,113,113,.04);
+    color: var(--neg, #e0736f);
+    border-bottom-color: var(--neg, #e0736f);
+    background: transparent;
   }
 
   .bl-tab-dot {
@@ -870,11 +870,11 @@ $: groupedBuffs = (() => {
   }
 
   .bl-sources-label {
-    font-size: .55rem;
-    text-transform: uppercase;
-    letter-spacing: .15em;
+    font-size: .64rem;
+    text-transform: none;
+    letter-spacing: 0;
     color: var(--ink-muted, #8a8d85);
-    font-weight: 700;
+    font-weight: 500;
     margin-top: 2px;
   }
 
@@ -903,10 +903,10 @@ $: groupedBuffs = (() => {
   .bl-source-row:hover { opacity: .9; }
 
   .bl-src-type {
-    font-size: .55rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: .12em;
+    font-size: .62rem;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
     padding: 2px 6px;
     border-radius: 4px;
     border: 1px solid;

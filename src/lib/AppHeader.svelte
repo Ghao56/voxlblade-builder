@@ -1,38 +1,13 @@
 <script lang="ts">
-  import { createEventDispatcher, tick } from 'svelte'
+  import { createEventDispatcher, onMount, onDestroy } from 'svelte'
   import BuildSaves from '../BuildSaves.svelte'
 
   export let activeAppTab: 'overview' | 'analyze' = 'overview'
 
   const dispatch = createEventDispatcher<{ switchTab: 'overview' | 'analyze' }>()
 
-  let tabOverview: HTMLButtonElement
-  let tabAnalyze: HTMLButtonElement
-  let bubbleEl: HTMLDivElement
-  let bubbleX = 0
-  let bubbleW = 0
-
-  async function updateBubble(animated = true) {
-    await tick()
-    const target = activeAppTab === 'overview' ? tabOverview : tabAnalyze
-    if (!target) return
-    const parentRect = target.parentElement!.getBoundingClientRect()
-    const rect = target.getBoundingClientRect()
-    bubbleX = rect.left - parentRect.left
-    bubbleW = rect.width
-    if (animated && bubbleEl) {
-      bubbleEl.classList.add('is-moving')
-      bubbleEl.addEventListener('transitionend', () => {
-        bubbleEl.classList.remove('is-moving')
-      }, { once: true })
-    }
-  }
-
-  import { onMount, onDestroy } from 'svelte'
   let cleanupKeydown: (() => void) | undefined
   onMount(() => {
-    updateBubble(false)
-    window.addEventListener('resize', () => updateBubble(false))
     function handleKeydown(e: KeyboardEvent) {
       if (e.key === 'Tab' && !e.ctrlKey && !e.altKey && !e.metaKey) {
         const tag = (e.target as HTMLElement)?.tagName?.toLowerCase()
@@ -45,53 +20,46 @@
     cleanupKeydown = () => window.removeEventListener('keydown', handleKeydown)
   })
   onDestroy(() => { cleanupKeydown?.() })
-
-  $: if (activeAppTab) updateBubble(true)
 </script>
 
 <header>
-  <div class="header-bg"></div>
-  <div class="header-content">
+  <div class="brand">
     <h1>Voxl<span class="accent">Builder</span></h1>
-    <div class="header-right">
-      <span class="header-hint">Click any cell to edit · Click ✦ to enchant</span>
-    </div>
+    <p class="header-hint">Click a cell to edit. Use the wand to enchant.</p>
   </div>
+  <nav class="app-tabs" aria-label="Views">
+    <button class="app-tab" class:app-tab--active={activeAppTab === 'overview'} aria-pressed={activeAppTab === 'overview'} on:click={() => dispatch('switchTab', 'overview')}>Overview</button>
+    <button class="app-tab" class:app-tab--active={activeAppTab === 'analyze'} aria-pressed={activeAppTab === 'analyze'} on:click={() => dispatch('switchTab', 'analyze')}>Analyze</button>
+  </nav>
 </header>
 
 <BuildSaves />
 
-<div class="app-tabs">
-  <div bind:this={bubbleEl} class="tab-bubble" class:tab-bubble--analyze={activeAppTab === 'analyze'} style="transform: translateX({bubbleX}px); width: {bubbleW}px;"></div>
-  <button bind:this={tabOverview} class="app-tab" class:app-tab--active={activeAppTab === 'overview'} on:click={() => dispatch('switchTab', 'overview')}>Overview</button>
-  <button bind:this={tabAnalyze} class="app-tab app-tab--analyze" class:app-tab--active={activeAppTab === 'analyze'} on:click={() => dispatch('switchTab', 'analyze')}>Analyze</button>
-</div>
-
 <style>
   header {
-    position: relative;
-    border-radius: 20px;
-    border: 1px solid var(--glass-border);
-    margin-bottom: 16px;
-    overflow: hidden;
-  }
-  .header-bg {
-    position: absolute; inset: 0;
-    background: var(--surface2);
-  }
-  .header-content {
-    position: relative;
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
-    padding: 24px 32px;
-    z-index: 1;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 14px 18px;
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    margin-bottom: 12px;
+  }
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
   }
   h1 {
     font-family: var(--font-display);
-    font-size: clamp(1.8rem, 4vw, 3rem);
-    font-weight: 400;
-    letter-spacing: -.02em;
+    font-size: 1.35rem;
+    font-weight: 600;
+    letter-spacing: -.01em;
+    line-height: 1.2;
     margin: 0;
     color: var(--ink);
   }
@@ -99,71 +67,45 @@
     color: var(--accent);
   }
   .header-hint {
+    margin: 0;
     font-size: .72rem;
-    color: var(--ink-muted);
-    letter-spacing: .06em;
-    text-transform: uppercase;
+    color: var(--ink-dim);
   }
 
   .app-tabs {
-    position: relative;
     display: flex;
-    padding: 4px;
-    border-radius: 12px;
-    background: var(--surface);
+    gap: 2px;
+    padding: 3px;
+    border-radius: var(--radius-md);
+    background: var(--surface2);
     border: 1px solid var(--border);
     width: fit-content;
-    overflow: hidden;
-  }
-  .tab-bubble {
-    position: absolute;
-    top: 4px;
-    bottom: 4px;
-    left: 0;
-    border-radius: 8px;
-    z-index: 0;
-    pointer-events: none;
-    border: 1px solid rgba(74,222,128,0.22);
-    background: rgba(74,222,128,0.08);
-    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), width 0.42s cubic-bezier(0.22, 1, 0.36, 1), background 0.22s ease, border-color 0.22s ease;
-  }
-  .tab-bubble--analyze {
-    border-color: rgba(226,178,3,0.28);
-    background: rgba(226,178,3,0.08);
   }
   .app-tab {
-    position: relative;
-    z-index: 1;
     border: none;
     background: transparent;
-    padding: 8px 20px;
-    border-radius: 8px;
+    padding: 6px 16px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
     color: var(--ink-muted);
+    font-family: var(--font-body);
     font-size: .78rem;
-    font-weight: 700;
-    letter-spacing: .05em;
-    text-transform: uppercase;
-    transition: color var(--transition-fast), transform var(--transition-fast);
+    font-weight: 500;
+    transition: background-color var(--transition-fast), color var(--transition-fast);
   }
-  .app-tab:hover { color: var(--ink); transform: translateY(-1px); }
-  .app-tab--active { color: var(--accent); }
-  .app-tab--analyze.app-tab--active { color: #e2b203; }
+  .app-tab:hover { color: var(--ink); }
+  .app-tab--active {
+    background: var(--surface4);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .app-tab:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
 
-  @keyframes bubbleSquish {
-    0% { scale: 1 1; }
-    50% { scale: 0.82 1.08; }
-    100% { scale: 1 1; }
-  }
-
-  @media (max-width:640px) {
-    .header-content { flex-direction: column; align-items: flex-start; gap: 6px; padding: 18px 22px; }
-    .header-hint { display: none; }
-    .app-tab { padding: 8px 16px; font-size: .75rem; min-height: 40px; }
-  }
-  @media (max-width:480px) {
-    h1 { font-size: 1.5rem; }
-    .header-content { padding: 16px 20px; }
-    .app-tab { padding: 7px 14px; font-size: .72rem; min-height: 38px; }
+  @media (max-width: 640px) {
+    header { align-items: flex-start; padding: 12px 14px; }
+    .app-tab { padding: 7px 14px; min-height: 38px; }
   }
 </style>

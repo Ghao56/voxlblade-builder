@@ -1085,26 +1085,26 @@
   }
 
   .saves-toggle {
-    display:flex;align-items:center;gap:7px;padding:8px 14px;
-    background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.2);
-    border-radius:8px;color:var(--accent);font-family:var(--font-body);
-    font-size:.78rem;font-weight:700;cursor:pointer;transition: background-color .15s, border-color .15s, color .15s, box-shadow .15s, transform .15s, opacity .15s;
+    display:flex;align-items:center;gap:7px;padding:7px 12px;
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius-sm);color:var(--ink-muted);font-family:var(--font-body);
+    font-size:.78rem;font-weight:500;cursor:pointer;transition: background-color .15s, border-color .15s, color .15s;
   }
-  .saves-toggle:hover{background:rgba(74,222,128,.14);border-color:rgba(74,222,128,.4);}
+  .saves-toggle:hover{background:var(--surface2);border-color:var(--border-hover);color:var(--ink);}
   .arr{font-size:.6rem;opacity:.5;transition:transform .2s;}
-  .lbl{letter-spacing:.08em;text-transform:uppercase;font-size:.72rem;}
-  .cnt{font-size:.62rem;background:rgba(74,222,128,.15);border:1px solid rgba(74,222,128,.25);border-radius:999px;padding:1px 6px;}
+  .lbl{letter-spacing:0;text-transform:none;font-size:.78rem;}
+  .cnt{font-size:.68rem;font-family:var(--font-mono);background:var(--surface3);border:1px solid var(--border);border-radius:999px;padding:1px 6px;color:var(--ink-muted);}
   .saves-wrapper{position:relative;}
   .saves-panel{
     position:absolute;top:calc(100% + 4px);left:0;z-index:var(--z-dropdown);
-    background:var(--surface);border:1px solid rgba(74,222,128,.18);
-    border-radius:10px;padding:14px;min-width:420px;max-height:70vh;
+    background:var(--surface);border:1px solid var(--border-strong);
+    border-radius:var(--radius-lg);padding:14px;min-width:420px;max-height:70vh;
     display:flex;flex-direction:column;gap:10px;
     overflow:clip;
   }
   .saves-header{display:flex;align-items:baseline;justify-content:space-between;}
-  .saves-title{font-size:.7rem;text-transform:uppercase;letter-spacing:.16em;font-weight:700;color:var(--accent);}
-  .saves-hint{font-size:.62rem;color:var(--ink-muted);opacity:.5;font-style:italic;}
+  .saves-title{font-size:.85rem;text-transform:none;letter-spacing:0;font-weight:600;color:var(--ink);}
+  .saves-hint{font-size:.68rem;color:var(--ink-dim);font-style:normal;}
   .drag-disabled-hint{
     font-size:.6rem;color:var(--accent2);opacity:.6;font-style:italic;
     padding:0 2px;line-height:1;

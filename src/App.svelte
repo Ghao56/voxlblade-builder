@@ -43,14 +43,13 @@
   import PropellingFunTracker from './PropellingFunTracker.svelte'
   import PerfectionTracker from './PerfectionTracker.svelte'
   import LevelBar from './LevelBar.svelte'
-  import DamageAnalyzer from './DamageAnalyzer.svelte'
-  import TagFilter from './TagFilter.svelte'
+    import TagFilter from './TagFilter.svelte'
   import StatFilter from './StatFilter.svelte'
   import WeaponStatFilter from './WeaponStatFilter.svelte'
   import BuffList from './BuffList.svelte'
   import { checkWA, getUnmetReqs } from './data/Weaponartcheck'
   import { getEffectiveDraconicInfusionPotency } from './data/draconicBuffs'
-  import { getActiveBuildBuffs, getPerkBuffs, getWeaponArtBuffs, applyBuffPerkModifiers, convertTailwindToWhirlwind, formatPerkDescription } from './data/BuffData'
+  import { formatPerkDescription } from './data/BuffData'
   import { CDR_PERK_DATA } from './data/cdr'
   import { ENCHANTED_SWORD_CD_BY_TYPE } from './lib/constants/rune-base-damage'
   import { calcMaxSummonCount } from './data/SummonData'
@@ -239,7 +238,7 @@
     }
     if (gridActionLabel !== action) {
       gridActionLabel = action
-      badge.textContent = action === 'clone' ? '⊕ CLONE' : action === 'move' ? '➔ MOVE' : '⇄ SWAP'
+      badge.textContent = action === 'clone' ? 'Clone' : action === 'move' ? 'Move' : 'Swap'
       badge.classList.toggle('grid-action-badge--clone', action === 'clone')
       badge.classList.toggle('grid-action-badge--swap', action === 'swap')
       badge.classList.toggle('grid-action-badge--move', action === 'move')
@@ -527,8 +526,12 @@ function weaponMatchesFilter(item: any): boolean {
 
   let activeAppTab: 'overview' | 'analyze' = 'overview'
 
+  let _analyzerPromise: Promise<typeof import('./DamageAnalyzer.svelte')> | null = null
+  const loadAnalyzer = () => (_analyzerPromise ??= import('./DamageAnalyzer.svelte'))
+
   function switchTab(tab: 'overview' | 'analyze') {
     if (tab === activeAppTab) return
+    if (tab === 'analyze') void loadAnalyzer()
     activeAppTab = tab
   }
 
@@ -1080,15 +1083,15 @@ function applyEnchantToAll(slot: EnchantSlot) {
       statFilterSortMode as 'highest'|'lowest'|'alphabetical'
     )
   }
-  $: searchedRaces = races.filter(r => matchSearchReactive(r.name, [], modalSearch))
-  $: searchedGuilds = guilds.filter(g => {
+  $: searchedRaces = activeModal === 'race' ? races.filter(r => matchSearchReactive(r.name, [], modalSearch)) : []
+  $: searchedGuilds = activeModal !== 'guild' ? [] : guilds.filter(g => {
     if (!matchSearchReactive(g.name, g.ranks.flatMap(r => (r.perks ?? []).map((p: any) => p.name)), modalSearch)) return false
     if (selectedTags.size === 0) return true
     return g.ranks.some(r => (r.perks ?? []).some((p: any) => perkMatchesTags(p.name)))
   })
 
-  $: searchedRings = (void selectedTags, void statFilter, void statFilterSortMode, void weaponResult, void modalSearch, filterAccessoryItems(rings, modalSearch))
-  $: searchedRunes = (void selectedTags, void statFilter, void statFilterSortMode, void weaponResult, void modalSearch, filterAccessoryItems(runes, modalSearch))
+  $: searchedRings = activeModal !== 'ring' && activeModal !== 'infusion-ring' ? [] : (void selectedTags, void statFilter, void statFilterSortMode, void weaponResult, void modalSearch, filterAccessoryItems(rings, modalSearch))
+  $: searchedRunes = activeModal !== 'rune' ? [] : (void selectedTags, void statFilter, void statFilterSortMode, void weaponResult, void modalSearch, filterAccessoryItems(runes, modalSearch))
 
   function filterWeaponItems(items: any[], search: string) {
     const filtered = items.filter(item =>
@@ -1121,10 +1124,10 @@ function applyEnchantToAll(slot: EnchantSlot) {
     )
   }
 
-  $: searchedBlades   = (void weaponStatFilter, void weaponAtkSpeedSortMode, void selectedTags, void modalSearch, filterWeaponItems(filteredBlades,   modalSearch))
-  $: searchedHandles  = (void weaponStatFilter, void weaponAtkSpeedSortMode, void selectedTags, void modalSearch, filterWeaponItems(filteredHandles,  modalSearch))
-  $: searchedGloves   = (void weaponStatFilter, void weaponAtkSpeedSortMode, void selectedTags, void modalSearch, filterWeaponItems(filteredGloves,   modalSearch))
-  $: searchedEssences = (void weaponStatFilter, void weaponAtkSpeedSortMode, void selectedTags, void modalSearch, filterWeaponItems(filteredEssences, modalSearch))
+  $: searchedBlades   = activeModal !== 'blade'   ? [] : (void weaponStatFilter, void weaponAtkSpeedSortMode, void selectedTags, void modalSearch, filterWeaponItems(filteredBlades,   modalSearch))
+  $: searchedHandles  = activeModal !== 'handle'  ? [] : (void weaponStatFilter, void weaponAtkSpeedSortMode, void selectedTags, void modalSearch, filterWeaponItems(filteredHandles,  modalSearch))
+  $: searchedGloves   = activeModal !== 'glove'   ? [] : (void weaponStatFilter, void weaponAtkSpeedSortMode, void selectedTags, void modalSearch, filterWeaponItems(filteredGloves,   modalSearch))
+  $: searchedEssences = activeModal !== 'essence' ? [] : (void weaponStatFilter, void weaponAtkSpeedSortMode, void selectedTags, void modalSearch, filterWeaponItems(filteredEssences, modalSearch))
 
   $: searchedArmorsForModal = (() => {
     void selectedTags; void statFilter; void statFilterSortMode; void weaponResult; void modalSearch;
@@ -1171,7 +1174,7 @@ function applyEnchantToAll(slot: EnchantSlot) {
     );
   })();
 
-  $: searchedModalItems = (void selectedTags, void statFilter, void statFilterSortMode, void weaponResult, void modalSearch, void weaponStatFilter, void weaponAtkSpeedSortMode, void bladeFilterTier, void bladeFilterType, void handleFilterTier, void handleFilterType, void gloveFilterTier, void essenceFilterTier, modalItems(activeModal ?? ''));
+  $: searchedModalItems = activeModal ? (void selectedTags, void statFilter, void statFilterSortMode, void weaponResult, void modalSearch, void weaponStatFilter, void weaponAtkSpeedSortMode, void bladeFilterTier, void bladeFilterType, void handleFilterTier, void handleFilterType, void gloveFilterTier, void essenceFilterTier, modalItems(activeModal)) : [];
 
   function matchSearchReactive(name: string, perkNames: string[], query: string): boolean {
     if (!query.trim()) return true
@@ -1306,10 +1309,10 @@ function onStatFilterChange( e: CustomEvent<{
       (!typeVar || !typeKey || i[typeKey] === typeVar)
     )
   }
-  $: filteredBlades = tierFilter(blades, bladeFilterTier, bladeFilterType, 'bladeType')
-  $: filteredHandles = tierFilter(handles, handleFilterTier, handleFilterType, 'handleType')
-  $: filteredGloves = tierFilter(gloves, gloveFilterTier, gloveFilterType, 'gloveType')
-  $: filteredEssences = tierFilter(essences, essenceFilterTier)
+  $: filteredBlades = activeModal === 'blade' ? tierFilter(blades, bladeFilterTier, bladeFilterType, 'bladeType') : []
+  $: filteredHandles = activeModal === 'handle' ? tierFilter(handles, handleFilterTier, handleFilterType, 'handleType') : []
+  $: filteredGloves = activeModal === 'glove' ? tierFilter(gloves, gloveFilterTier, gloveFilterType, 'gloveType') : []
+  $: filteredEssences = activeModal === 'essence' ? tierFilter(essences, essenceFilterTier) : []
 interface PerkDmgTypeBonusDef {
   perkName: string
   type: string
@@ -1374,7 +1377,7 @@ $: highestDamageType = pickHighestDmgType(Object.entries(weaponDamageTypesWithBo
     return `${Math.max(1, Math.floor(effectiveBase * cdr.runeCDR))}s`
   }
 
-  interface EnchantInfo { name: string; notes: string | undefined }
+  interface EnchantInfo { name: string }
   interface DetailCard {
     title: string; label: string; description?: string
     stats: Record<string, number>
@@ -1388,7 +1391,7 @@ $: highestDamageType = pickHighestDmgType(Object.entries(weaponDamageTypesWithBo
   function getEnchantInfos(slot: EnchantSlot): EnchantInfo[] {
     return $build.enchantments[slot].filter(Boolean).map(name => {
       const e = getEnchant(name)
-      return e ? { name, notes: e.additionalNotes } : null
+      return e ? { name } : null
     }).filter((x): x is EnchantInfo => x !== null)
   }
 
@@ -1788,21 +1791,21 @@ $: _appWaAvgTotal = (() => {
           <Button variant="default" size="md" onclick={handleRandomBuild} disabled={false}>
             <i class="fa fa-random"></i> Random
           </Button>
-          <Button variant="negative" size="md" onclick={handleClearBuild} disabled={false}>
-            ? Clear All
+          <Button variant="default" size="md" onclick={handleClearBuild} disabled={false}>
+            <i class="fa fa-trash"></i> Clear all
           </Button>
           {#if _undoVisible}
-            <Button variant="positive" size="md" onclick={handleUndo} disabled={false}>
-              ? Undo
+            <Button variant="default" size="md" onclick={handleUndo} disabled={false}>
+              <i class="fa fa-undo"></i> Undo
             </Button>
           {/if}
+          <button class="share-summary-btn" on:click={exportSummaryGrid} title="Screenshot your build as an image">
+            <i class="fa fa-camera" aria-hidden="true"></i> Screenshot
+          </button>
         </div>
         <div class="summary-layout">
           <div class="left-column">
             <div class="summary-grid-wrap">
-              <button class="share-summary-btn" on:click={exportSummaryGrid} title="Screenshot your build as an image">
-                <i class="fa fa-camera" aria-hidden="true"></i> Screenshot Your Build
-              </button>
               <div class="summary-grid" class:sg-armor-dragging={isDraggingArmor} class:sg-ring-dragging={isDraggingRing}>
                 <div class="sg-cell sg-weapon sg-span10 sg-clickable"
                   on:click={() => build.update(s => ({...s, shrineActive: !s.shrineActive}))}
@@ -1819,7 +1822,7 @@ $: _appWaAvgTotal = (() => {
                     </div>
                     <div class="shrine-inline">
                       <div class="shrine-btn-inline" class:shrine-btn-inline--active={shrineActive}>
-                        <span class="shrine-icon-sm">⚖</span>
+                        <span class="shrine-icon-sm"><i class="fa fa-balance-scale" aria-hidden="true"></i></span>
                         <span class="shrine-label-sm">Shrine</span>
                         <span class="shrine-state-sm">{shrineActive ? 'ON' : 'OFF'}</span>
                       </div>
@@ -1875,7 +1878,7 @@ $: _appWaAvgTotal = (() => {
                       <button class="sg-ench-btn" class:sg-ench-btn--active={inlineEnchantSlot === 'helmet' || swapMode === 'helmet'}
                         class:sg-ench-btn--swap-source={swapMode === 'helmet'}
                         class:sg-ench-btn--swap-target={swapMode && swapMode !== 'helmet'}
-                        on:click|stopPropagation={() => handleEnchantButtonClick('helmet')} title="Enchant">✦</button>
+                        on:click|stopPropagation={() => handleEnchantButtonClick('helmet')} title="Enchant"><i class="fa fa-magic" aria-hidden="true"></i></button>
                     {/if}
                 </div>
                 <div class="sg-cell sg-span3 sg-clickable"
@@ -1942,7 +1945,7 @@ $: _appWaAvgTotal = (() => {
                     <button class="sg-ench-btn" class:sg-ench-btn--active={inlineEnchantSlot === 'chestplate' || swapMode === 'chestplate'}
                       class:sg-ench-btn--swap-source={swapMode === 'chestplate'}
                       class:sg-ench-btn--swap-target={swapMode && swapMode !== 'chestplate'}
-                      on:click|stopPropagation={() => handleEnchantButtonClick('chestplate')} title="Enchant">✦</button>
+                      on:click|stopPropagation={() => handleEnchantButtonClick('chestplate')} title="Enchant"><i class="fa fa-magic" aria-hidden="true"></i></button>
                   {/if}
                 </div>
                 <div class="sg-cell sg-infusion sg-span2 sg-clickable" class:sg-empty={!$build.infusionRing}
@@ -1989,7 +1992,7 @@ $: _appWaAvgTotal = (() => {
                     <button class="sg-ench-btn" class:sg-ench-btn--active={inlineEnchantSlot === 'ring' || swapMode === 'ring'}
                       class:sg-ench-btn--swap-source={swapMode === 'ring'}
                       class:sg-ench-btn--swap-target={swapMode && swapMode !== 'ring'}
-                      on:click|stopPropagation={() => handleEnchantButtonClick('ring')} title="Enchant">✦</button>
+                      on:click|stopPropagation={() => handleEnchantButtonClick('ring')} title="Enchant"><i class="fa fa-magic" aria-hidden="true"></i></button>
                   {/if}
                 </div>
                 <button class="sg-cell sg-race sg-span2 sg-clickable" on:click={() => openModal('race')}>
@@ -2048,7 +2051,7 @@ $: _appWaAvgTotal = (() => {
                     <button class="sg-ench-btn" class:sg-ench-btn--active={inlineEnchantSlot === 'leggings' || swapMode === 'leggings'}
                       class:sg-ench-btn--swap-source={swapMode === 'leggings'}
                       class:sg-ench-btn--swap-target={swapMode && swapMode !== 'leggings'}
-                      on:click|stopPropagation={() => handleEnchantButtonClick('leggings')} title="Enchant">✦</button>
+                      on:click|stopPropagation={() => handleEnchantButtonClick('leggings')} title="Enchant"><i class="fa fa-magic" aria-hidden="true"></i></button>
                   {/if}
                 </div>
                 {#if isDraconic}
@@ -2063,7 +2066,7 @@ $: _appWaAvgTotal = (() => {
                       {#if selectedDracoHasCDR}
                         <span class="sg-cd-row">
                           <span class="sg-cd-base">{selectedDracoBaseCD}s</span>
-                          <span class="sg-cd-arrow">➔</span>
+                          <span class="sg-cd-arrow"><i class="fa fa-arrow-right" aria-hidden="true"></i></span>
                           <span class="sg-cd-final">{selectedDracoFinalCD}s</span>
                         </span>
                       {:else}
@@ -2096,7 +2099,7 @@ $: _appWaAvgTotal = (() => {
                             <span class="sg-sub">CD:</span>
                             {#if hasRuneCDR}
                               <span class="sg-cd-base">{effRuneCd}s</span>
-                              <span class="sg-cd-arrow">➔</span>
+                              <span class="sg-cd-arrow"><i class="fa fa-arrow-right" aria-hidden="true"></i></span>
                             {/if}
                             <span class="sg-cd-final">{formatCD(effRuneCd, cdr)} ({$build.footDiveHit ? 'hit' : 'miss'})</span>
                           </span>
@@ -2110,7 +2113,7 @@ $: _appWaAvgTotal = (() => {
                           <span class="sg-cd-row">
                             <span class="sg-sub">CD:</span>
                             <span class="sg-cd-base">{effRuneCd}s</span>
-                            <span class="sg-cd-arrow">➔</span>
+                            <span class="sg-cd-arrow"><i class="fa fa-arrow-right" aria-hidden="true"></i></span>
                             <span class="sg-cd-final">{formatCD(effRuneCd, cdr)}</span>
                           </span>
                         {:else}
@@ -2127,7 +2130,7 @@ $: _appWaAvgTotal = (() => {
                     <button class="sg-ench-btn" class:sg-ench-btn--active={inlineEnchantSlot === 'rune' || swapMode === 'rune'}
                       class:sg-ench-btn--swap-source={swapMode === 'rune'}
                       class:sg-ench-btn--swap-target={swapMode && swapMode !== 'rune'}
-                      on:click|stopPropagation={() => handleEnchantButtonClick('rune')} title="Enchant">✦</button>
+                      on:click|stopPropagation={() => handleEnchantButtonClick('rune')} title="Enchant"><i class="fa fa-magic" aria-hidden="true"></i></button>
                   {/if}
                 </div>
                 <div class="sg-cell sg-guild sg-span2 sg-clickable" class:sg-empty={!$build.guild}
@@ -2164,7 +2167,7 @@ $: _appWaAvgTotal = (() => {
             {#if swapMode}
               <div class="swap-mode-banner">
                 <span class="swap-mode-icon"><i class="fa fa-exchange" aria-hidden="true"></i></span>
-                <span class="swap-mode-text">Swap Enchantments: <strong>{swapMode.charAt(0).toUpperCase() + swapMode.slice(1)}</strong> ➔ click another ✦ to swap</span>
+                <span class="swap-mode-text">Swap Enchantments: <strong>{swapMode.charAt(0).toUpperCase() + swapMode.slice(1)}</strong>. Click the wand on another slot to swap</span>
                 <button class="swap-mode-cancel" on:click={exitSwapMode}>Cancel</button>
               </div>
             {/if}
@@ -2248,7 +2251,7 @@ $: _appWaAvgTotal = (() => {
                   {/if}
                 </div>
                 {#if iepExcl && iepS0}
-                  <p class="iep-excl-note">⚠ Exclusive enchantment — only one slot available</p>
+                  <p class="iep-excl-note"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> Exclusive enchantment — only one slot available</p>
                 {/if}
               </div>
             {/if}
@@ -2265,14 +2268,14 @@ $: _appWaAvgTotal = (() => {
                     {#if hasWACDR}
                       <Badge color="#34d399" size="sm">
                         <span class="wa-cd-old">{_waCooldown}s</span>
-                        <span class="wa-cd-arrow">➔</span>
+                        <span class="wa-cd-arrow"><i class="fa fa-arrow-right" aria-hidden="true"></i></span>
                         {Math.max(1, Math.floor(_waCooldown * cdr.waCDR))}s
                       </Badge>
                     {:else}
                       <Badge color="#34d399" size="sm">CD: {_waCooldown}s</Badge>
                     {/if}
                     {#if !waAvailable}
-                      <Badge color="#f87171" size="sm">⚠ Req. not met</Badge>
+                      <Badge color="#e0736f" size="sm"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> Req. not met</Badge>
                     {/if}
                   </div>
                 </div>
@@ -2351,7 +2354,7 @@ $: _appWaAvgTotal = (() => {
                                class="corruption-step-btn"
                                on:click={() => adjustStoredCorruption(-1)}
                                aria-label="Decrease Stored Corruption"
-                             >?</button>
+                             ><i class="fa fa-minus" aria-hidden="true"></i></button>
                             <input
                                type="number"
                                min="0"
@@ -2421,7 +2424,7 @@ $: _appWaAvgTotal = (() => {
                 <div class="dab-cds">
                   {#if draconicClawBubbleHasCDR}
                     <span class="dab-cd-old">{draconicBaseCDs.claw}s</span>
-                    <span class="dab-cd-arrow">➔</span>
+                    <span class="dab-cd-arrow"><i class="fa fa-arrow-right" aria-hidden="true"></i></span>
                     <span class="dab-cd">{draconicClawFinalCD}s</span>
                   {:else}
                     <span class="dab-cd">CD: {draconicBaseCDs.claw}s</span>
@@ -2455,7 +2458,7 @@ $: _appWaAvgTotal = (() => {
                 <div class="dab-cds">
                   {#if draconicHasCDR}
                     <span class="dab-cd-old">{draconicBaseCDs.infusion}s</span>
-                    <span class="dab-cd-arrow">➔</span>
+                    <span class="dab-cd-arrow"><i class="fa fa-arrow-right" aria-hidden="true"></i></span>
                     <span class="dab-cd">{draconicFinalCDs.infusion}s</span>
                   {:else}
                     <span class="dab-cd">CD: {draconicBaseCDs.infusion}s</span>
@@ -2498,7 +2501,7 @@ $: _appWaAvgTotal = (() => {
                 <div class="dab-cds">
                   {#if draconicClawBubbleHasCDR}
                     <span class="dab-cd-old">{draconicBaseCDs.bubble}s</span>
-                    <span class="dab-cd-arrow">➔</span>
+                    <span class="dab-cd-arrow"><i class="fa fa-arrow-right" aria-hidden="true"></i></span>
                     <span class="dab-cd">{draconicBubbleFinalCD}s</span>
                   {:else}
                     <span class="dab-cd">CD: {draconicBaseCDs.bubble}s</span>
@@ -2540,8 +2543,8 @@ $: _appWaAvgTotal = (() => {
               {/if}
             </button>
           {/if}
-          <button class="details-collapse-btn" on:click={() => showDetailsPanel = !showDetailsPanel}>
-            {showDetailsPanel ? '?' : '?'}
+          <button class="details-collapse-btn" aria-label={showDetailsPanel ? 'Collapse details' : 'Expand details'} on:click={() => showDetailsPanel = !showDetailsPanel}>
+            <i class="fa" class:fa-chevron-up={showDetailsPanel} class:fa-chevron-down={!showDetailsPanel} aria-hidden="true"></i>
           </button>
         </div>
 
@@ -2600,7 +2603,7 @@ $: _appWaAvgTotal = (() => {
                             {#if group.main.extras?.length}{#each group.main.extras as ex}<p class="detail-extra">{ex}</p>{/each}{/if}
                             {#if group.main.title === 'Rune' && hasRuneCDR}
                               <div class="cdr-block">
-                                <div class="cdr-block-header"><span class="cdr-icon">⏱</span><span class="cdr-title">Rune CDR Breakdown</span></div>
+                                <div class="cdr-block-header"><span class="cdr-icon"><i class="fa fa-clock-o" aria-hidden="true"></i></span><span class="cdr-title">Rune CDR Breakdown</span></div>
                                 {#if cdr.runeSetCD != null}<div class="cdr-step"><span class="cdr-source">Gladiatorial Rage</span><span class="cdr-mult">Sets CD = {cdr.runeSetCD}s</span></div>{/if}
                                 {#each cdr.runeBreakdown as step}
                                   <div class="cdr-step">
@@ -2643,9 +2646,6 @@ $: _appWaAvgTotal = (() => {
                                   </div>
                                 {/each}
                               </div>
-                            {/if}
-                            {#if group.main.enchants}
-                              {#each group.main.enchants as enc}{#if enc.notes}<p class="detail-extra">{enc.notes}</p>{/if}{/each}
                             {/if}
                           </div>
                         {/if}
@@ -2694,13 +2694,13 @@ $: _appWaAvgTotal = (() => {
         {#if hasWACDR}
           <Badge color="#34d399" size="sm">
             <span class="wa-cd-old">{_waCooldown}s</span>
-            <span class="wa-cd-arrow">➔</span>
+            <span class="wa-cd-arrow"><i class="fa fa-arrow-right" aria-hidden="true"></i></span>
             {Math.max(1, Math.floor(_waCooldown * cdr.waCDR))}s
           </Badge>
         {:else}
           <Badge color="#34d399" size="sm">CD: {_waCooldown}s</Badge>
         {/if}
-        {#if !waAvailable}<Badge color="#f87171" size="sm">⚠ Req. not met</Badge>{/if}
+        {#if !waAvailable}<Badge color="#e0736f" size="sm"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> Req. not met</Badge>{/if}
       </div>
     </div>
     <p class="wa-desc">{selectedWA.description}</p>
@@ -2899,7 +2899,7 @@ $: _appWaAvgTotal = (() => {
     {/if}
     {#if hasWACDR}
       <div class="cdr-block" style="margin-top:6px;">
-        <div class="cdr-block-header"><span class="cdr-icon">⏱</span><span class="cdr-title">Weapon Art CDR</span></div>
+        <div class="cdr-block-header"><span class="cdr-icon"><i class="fa fa-clock-o" aria-hidden="true"></i></span><span class="cdr-title">Weapon Art CDR</span></div>
         {#each cdr.waBreakdown as step}
           <div class="cdr-step">
             <span class="cdr-source">{step.source}</span>
@@ -3070,7 +3070,7 @@ $: _appWaAvgTotal = (() => {
               {#if weaponResult.part1Name && weaponResult.part2Name}
                 <div class="weapon-combine weapon-combine--arrow">
                   <div class="weapon-combine-line"></div>
-                  <div class="weapon-combine-icon"><i class="fa fa-plus" aria-hidden="true"></i></div>
+                  <div class="weapon-combine-icon"><i class="fa fa-arrow-right" aria-hidden="true"></i></div>
                   <div class="weapon-combine-line"></div>
                 </div>
                 <div class="weapon-combined-card" class:weapon-combined-card--monk={isMonk}>
@@ -3147,7 +3147,10 @@ $: _appWaAvgTotal = (() => {
         <div class="analyze-hp-bar">
           <LevelBar protection={$result.stats.protection ?? 0} shield={$result.stats.shield ?? 0} hpThreshold={_dragonStateThreshold} />
         </div>
-        <DamageAnalyzer />
+        {#await loadAnalyzer() then mod}
+          {@const Analyzer = mod.default}
+          <Analyzer />
+        {/await}
       </div>
     {/if}
 
@@ -4730,5 +4733,367 @@ $: _appWaAvgTotal = (() => {
   0% { transform: translateX(-50%) scale(0.5); opacity: 0; }
   60% { transform: translateX(-50%) scale(1.12); opacity: 1; }
   100% { transform: translateX(-50%) scale(1); opacity: 1; }
+}
+
+/* ── Unslop pass: quiet chrome, neutral surfaces, one accent ── */
+.app {
+  max-width: 1320px;
+  padding: 20px clamp(12px, 3vw, 28px) 48px;
+}
+.workspace { gap: 12px; }
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 20px;
+}
+.panel:hover { border-color: var(--border); }
+.panel-title {
+  font-size: .9rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+  margin: 0;
+}
+.summary-panel {
+  background: var(--surface);
+  border-color: var(--border);
+}
+.summary-panel:hover { border-color: var(--border); }
+.summary-title { color: var(--accent); }
+.summary-title-row { margin-bottom: 12px; }
+
+.summary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.share-summary-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 0 auto;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: var(--font-body);
+  font-size: .74rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+}
+.share-summary-btn:active { transform: none; }
+.share-summary-btn:hover {
+  background: var(--surface3);
+  border-color: var(--border-hover);
+  color: var(--ink);
+}
+.share-summary-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.drag-mode-toggle {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface2);
+}
+.drag-mode-btn {
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-xs);
+  padding: 4px 10px;
+  color: var(--ink-muted);
+  font-family: var(--font-body);
+  font-size: .74rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+.drag-mode-btn:hover { color: var(--ink); }
+.drag-mode-btn--active {
+  background: var(--surface4);
+  color: var(--ink);
+}
+
+.summary-grid-wrap { padding: 0; }
+.summary-grid { gap: 6px; }
+
+.sg-cell {
+  min-height: 76px;
+  padding: 10px 12px;
+  gap: 3px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface3);
+  box-shadow: none;
+}
+.sg-cell.sg-weapon { background: color-mix(in srgb, var(--weapon-blade) 14%, var(--surface)); border-color: color-mix(in srgb, var(--weapon-blade) 28%, var(--border)); box-shadow: inset 3px 0 0 rgba(217,138,85,.65); }
+.sg-cell.sg-armor { background: color-mix(in srgb, var(--weapon-handle) 13%, var(--surface)); border-color: color-mix(in srgb, var(--weapon-handle) 26%, var(--border)); box-shadow: inset 3px 0 0 rgba(95,191,154,.6); }
+.sg-cell.sg-infusion { background: color-mix(in srgb, var(--infusion) 14%, var(--surface)); border-color: color-mix(in srgb, var(--infusion) 28%, var(--border)); box-shadow: inset 3px 0 0 rgba(88,166,216,.6); }
+.sg-cell.sg-blade { background: color-mix(in srgb, var(--weapon-blade) 14%, var(--surface)); border-color: color-mix(in srgb, var(--weapon-blade) 28%, var(--border)); box-shadow: inset 3px 0 0 rgba(217,138,85,.65); }
+.sg-cell.sg-handle { background: color-mix(in srgb, var(--weapon-handle) 13%, var(--surface)); border-color: color-mix(in srgb, var(--weapon-handle) 26%, var(--border)); box-shadow: inset 3px 0 0 rgba(95,191,154,.6); }
+.sg-cell.sg-item { background: color-mix(in srgb, var(--accent3) 13%, var(--surface)); border-color: color-mix(in srgb, var(--accent3) 26%, var(--border)); box-shadow: inset 3px 0 0 rgba(142,166,200,.55); }
+.sg-cell.sg-race { background: color-mix(in srgb, var(--accent3) 13%, var(--surface)); border-color: color-mix(in srgb, var(--accent3) 26%, var(--border)); box-shadow: inset 3px 0 0 rgba(142,166,200,.55); }
+.sg-cell.sg-guild { background: color-mix(in srgb, var(--accent2) 14%, var(--surface)); border-color: color-mix(in srgb, var(--accent2) 28%, var(--border)); box-shadow: inset 3px 0 0 rgba(214,162,74,.6); }
+.sg-cell.sg-monk-glove { background: color-mix(in srgb, var(--monk-glove) 14%, var(--surface)); border-color: color-mix(in srgb, var(--monk-glove) 28%, var(--border)); box-shadow: inset 3px 0 0 rgba(197,139,216,.6); }
+.sg-cell.sg-monk-essence { background: color-mix(in srgb, var(--monk-essence) 14%, var(--surface)); border-color: color-mix(in srgb, var(--monk-essence) 28%, var(--border)); box-shadow: inset 3px 0 0 rgba(143,155,216,.6); }
+
+.sg-cell.sg-empty {
+  background: var(--surface2);
+  border: 1px dashed var(--border-strong);
+  box-shadow: none;
+  filter: none;
+}
+.sg-cell.sg-clickable:hover {
+  filter: brightness(1.06);
+  transform: none;
+  border-color: var(--border-hover);
+  box-shadow: none;
+}
+.sg-cell.sg-weapon.sg-clickable:hover { box-shadow: inset 2px 0 0 rgba(217,138,85,.6); }
+.sg-cell.sg-empty.sg-clickable:hover { background: var(--surface2); }
+
+.sg-cell.sg-selected {
+  border-color: var(--accent-dim);
+  background: var(--surface4);
+  box-shadow: inset 0 0 0 1px var(--accent-dim);
+}
+.sg-cell.sg-valid-target {
+  border-color: var(--accent-dim);
+  background: var(--surface3);
+}
+.sg-cell.sg-clone-target {
+  border-color: var(--accent3);
+  background: var(--surface3);
+}
+.sg-cell.sg-drop-target {
+  border-color: var(--accent);
+  outline: none;
+  background: var(--surface4) !important;
+  transform: none;
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.sg-cell .sg-label {
+  font-size: .72rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-muted);
+}
+.sg-label.sg-weapon, .sg-label.sg-blade { color: var(--weapon-blade); }
+.sg-label.sg-armor, .sg-label.sg-handle { color: var(--weapon-handle); }
+.sg-label.sg-infusion { color: var(--infusion); }
+.sg-label.sg-item, .sg-label.sg-race { color: var(--accent3); }
+.sg-label.sg-guild { color: var(--accent2); }
+.sg-label.sg-monk-glove { color: var(--monk-glove); }
+.sg-label.sg-monk-essence { color: var(--monk-essence); }
+.sg-value { font-size: .86rem; font-weight: 500; color: var(--ink); }
+.sg-cell.sg-empty .sg-value { color: var(--ink-dim); }
+.sg-sub { font-size: .72rem; color: var(--ink-dim); }
+.sg-ench { font-size: .7rem; color: var(--ink-muted); }
+
+.sg-clear, .sg-ench-btn, .sg-upgrade-btn {
+  color: var(--ink-dim);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xs);
+}
+.sg-clear:hover { color: var(--neg); background: var(--surface2); }
+.sg-ench-btn:hover { color: var(--ink); background: var(--surface2); border-color: var(--border); }
+.sg-ench-btn--active { color: var(--accent); border-color: var(--accent-dim); background: var(--surface2); }
+.sg-upgrade-btn { color: var(--ink-muted); font-family: var(--font-mono); font-size: .68rem; }
+.sg-upgrade-btn--maxed { color: var(--accent); }
+
+.shrine-btn-inline {
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--ink-muted);
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+}
+.shrine-btn-inline:hover { border-color: var(--border-hover); color: var(--ink); opacity: 1; }
+.shrine-btn-inline--active,
+.shrine-btn-inline--active:hover {
+  background: var(--surface4);
+  border-color: var(--border-hover);
+  color: var(--ink);
+  box-shadow: none;
+}
+.shrine-btn-inline--active .shrine-icon-sm { filter: none; color: var(--accent); }
+.shrine-label-sm { letter-spacing: 0; }
+.shrine-state-sm { font-size: .68rem; color: var(--ink-dim); }
+.shrine-btn-inline--active .shrine-state-sm { color: var(--accent); font-weight: 500; }
+.shrine-hint-sm { font-size: .68rem; color: var(--ink-dim); }
+
+.summary-stats {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  scrollbar-color: rgba(230,238,232,.14) transparent;
+  box-shadow: none;
+}
+.summary-stats:hover { border-color: var(--border); }
+.summary-stats::-webkit-scrollbar { width: 8px; }
+.summary-stats::-webkit-scrollbar-thumb {
+  background: rgba(230,238,232,.14);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+.summary-stats::-webkit-scrollbar-thumb:hover {
+  background: rgba(230,238,232,.22);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+.ss-header {
+  background: var(--surface2);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  font-size: .78rem;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--ink-muted);
+  padding: 10px 12px 8px;
+  border-bottom: 1px solid var(--border);
+  box-shadow: none;
+}
+.ss-header::before { content: none; }
+.ss-section { padding: 6px 8px 12px; gap: 1px; }
+.ss-row {
+  padding: 4px 6px;
+  border-radius: var(--radius-xs);
+  font-size: .78rem;
+}
+.ss-row:hover { background: var(--surface3); }
+.ss-key { color: var(--ink-muted); }
+:global(.ss-val) { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+:global(.ss-val.neg) { color: var(--neg); }
+
+.sg-potion-fab {
+  top: auto;
+  bottom: 20px;
+  right: 20px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--ink-muted);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  backdrop-filter: none;
+}
+.sg-potion-fab:hover,
+.sg-potion-fab--active {
+  background: var(--surface3);
+  border-color: var(--border-hover);
+  color: var(--ink);
+}
+.sg-potion-fab-icon { color: var(--ink-muted); }
+.sg-potion-fab--active .sg-potion-fab-icon { color: var(--accent); }
+.sg-potion-fab-label { letter-spacing: 0; font-weight: 500; }
+.sg-potion-popover {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+.sg-potion-popover-title { text-transform: none; letter-spacing: 0; color: var(--ink); font-size: .82rem; font-weight: 600; }
+.sg-potion-popover-close:hover { background: var(--surface3); color: var(--ink); }
+.sg-potion-toggle-btn { border-color: var(--border); background: var(--surface2); border-radius: var(--radius-sm); }
+.sg-potion-toggle-btn:hover { border-color: var(--border-hover); background: var(--surface3); }
+
+.details-tabs-header { border-bottom: 1px solid var(--border); gap: 2px; }
+.details-tabs-header .details-tab {
+  border: none;
+  background: transparent;
+  border-radius: 0;
+  padding: 8px 12px;
+  color: var(--ink-muted);
+  font-size: .8rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.details-tabs-header .details-tab:hover { color: var(--ink); }
+.details-tabs-header .details-tab--active {
+  color: var(--ink);
+  background: transparent;
+  box-shadow: inset 0 -1px 0 var(--accent);
+}
+.details-collapse-btn {
+  color: var(--ink-muted);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  margin-left: auto;
+}
+.details-collapse-btn:hover { color: var(--ink); background: var(--surface3); }
+
+.detail-card {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.detail-type {
+  font-size: .72rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-muted);
+}
+.detail-name { font-size: .86rem; font-weight: 600; color: var(--ink); }
+.detail-desc { font-size: .78rem; color: var(--ink-muted); line-height: 1.5; }
+.stat-row { font-size: .78rem; }
+.stat-row > span:first-child { color: var(--ink-muted); }
+.stat-val { color: var(--ink); font-weight: 500; font-variant-numeric: tabular-nums; }
+.detail-card--infusion { border-color: var(--border); }
+.inf-bridge-icon { color: var(--ink-dim); letter-spacing: 0; text-transform: none; }
+
+.swap-mode-banner {
+  background: var(--surface2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+}
+.swap-mode-icon, .swap-mode-text strong { color: var(--ink); }
+.swap-mode-text { color: var(--ink-muted); font-size: .78rem; }
+.inline-enchant-panel {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.inline-enchant-panel:hover { border-color: var(--border); }
+.iep-title { text-transform: none; letter-spacing: 0; color: var(--ink); font-size: .82rem; font-weight: 600; }
+
+.wa-panel { background: color-mix(in srgb, var(--accent3) 5%, var(--surface2)); border-color: color-mix(in srgb, var(--accent3) 22%, var(--border)); }
+.wa-panel:hover { border-color: color-mix(in srgb, var(--accent3) 35%, var(--border)); }
+.wa-panel-title { color: var(--accent3); font-size: .78rem; font-weight: 600; text-transform: none; letter-spacing: 0; }
+.wa-chip { border-color: color-mix(in srgb, var(--accent3) 22%, var(--border)); background: color-mix(in srgb, var(--accent3) 8%, var(--surface3)); color: var(--ink-muted); }
+.wa-chip:hover { border-color: color-mix(in srgb, var(--accent3) 40%, var(--border)); color: var(--ink); }
+.wa-chip--active { background: color-mix(in srgb, var(--accent3) 16%, var(--surface3)); border-color: var(--accent3); color: var(--ink); }
+.enchant-tag { background: var(--surface3); border-color: var(--border); color: var(--ink-muted); }
+.scaling-pill { background: var(--surface3); border-color: var(--border); }
+.corruption-title { color: var(--ink); }
+.corruption-effect-chip--dur { background: var(--surface3); border-color: var(--border); color: var(--ink-muted); }
+.iep-cat-btn:hover { border-color: var(--border-hover); color: var(--ink); }
+.iep-cat-btn--active { background: var(--surface4); border-color: var(--border-hover); color: var(--ink); }
+.iep-swap-btn { background: var(--surface3); border-color: var(--border); color: var(--ink-muted); }
+.iep-swap-btn:hover { background: var(--surface4); border-color: var(--border-hover); }
+.perk-row--enchant { background: var(--surface2); }
+
+@media (max-width: 640px) {
+  .panel { padding: 16px; }
+  .share-summary-btn { margin-left: 0; }
 }
 </style>

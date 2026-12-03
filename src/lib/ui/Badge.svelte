@@ -59,7 +59,8 @@
     padding: var(--space-0-5) var(--space-2);
     border-radius: var(--radius-full);
     font-size: var(--text-xs);
-    font-weight: var(--weight-bold);
+    font-weight: var(--weight-medium);
+    letter-spacing: 0;
     line-height: var(--leading-none);
     white-space: nowrap;
     border: 1px solid var(--border);
