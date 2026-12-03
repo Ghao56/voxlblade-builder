@@ -1,29 +1,29 @@
 :root {
-  --bg: #0d100e;
-  --surface: #121614;
-  --surface2: #171c19;
-  --surface3: #1d231f;
-  --surface4: #252c27;
-  --border: rgba(230,238,232,0.07);
-  --border-strong: rgba(230,238,232,0.11);
-  --border-hover: rgba(230,238,232,0.16);
-  --ink: #e5eae5;
-  --ink-muted: #98a29a;
-  --ink-dim: #6b746d;
-  --accent: #58c98a;
-  --accent-dim: rgba(88,201,138,0.5);
-  --accent2: #d6a24a;
-  --accent3: #8ea6c8;
-  --infusion: #58a6d8;
-  --infusion-border: rgba(88,166,216,0.22);
-  --neg: #e0736f;
-  --neg-dim: rgba(224,115,111,0.5);
-  --weapon-blade: #d98a55;
-  --weapon-handle: #5fbf9a;
-  --weapon-combined: #d6b05a;
-  --monk-glove: #c58bd8;
-  --monk-essence: #8f9bd8;
-  --monk-combined: #b08ad8;
+  --bg: #080a09;
+  --surface: #0f1210;
+  --surface2: #161a17;
+  --surface3: #1e2320;
+  --surface4: #272d29;
+  --border: rgba(255,255,255,0.07);
+  --border-strong: rgba(255,255,255,0.11);
+  --border-hover: rgba(255,255,255,0.16);
+  --ink: #e8e4da;
+  --ink-muted: #898d83;
+  --ink-dim: #6a6d65;
+  --accent: #4ade80;
+  --accent-dim: rgba(74,222,128,0.5);
+  --accent2: #f59e0b;
+  --accent3: #a78bfa;
+  --infusion: #38bdf8;
+  --infusion-border: rgba(56,189,248,0.22);
+  --neg: #f87171;
+  --neg-dim: rgba(248,113,113,0.5);
+  --weapon-blade: #fb923c;
+  --weapon-handle: #34d399;
+  --weapon-combined: #fbbf24;
+  --monk-glove: #e879f9;
+  --monk-essence: #818cf8;
+  --monk-combined: #c084fc;
   --font-display: 'Segoe UI Variable Display','Segoe UI',system-ui,sans-serif;
   --font-body: 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;
   --font-mono: 'Cascadia Code','Consolas','Courier New',monospace;
@@ -33,8 +33,8 @@
   --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
   --shadow-md: 0 4px 10px rgba(0,0,0,0.32);
   --shadow-lg: 0 12px 28px rgba(0,0,0,0.4);
-  --glass-bg: rgba(16,19,18,0.82);
-  --glass-border: rgba(230,238,232,0.08);
+  --glass-bg: rgba(15,18,16,0.82);
+  --glass-border: rgba(255,255,255,0.08);
   --glass-blur: blur(14px);
 
   --z-base: 0;
@@ -109,10 +109,10 @@
 /* ── Shadows ── */
 :root {
   --shadow-xs: 0 1px 2px rgba(0,0,0,0.2);
-  --shadow-ring-green: 0 0 0 1px rgba(88,201,138,0.35);
-  --shadow-ring-purple: 0 0 0 1px rgba(142,166,200,0.35);
-  --shadow-ring-red: 0 0 0 2px rgba(224,115,111,0.25);
-  --shadow-active-green: 0 0 0 1px rgba(88,201,138,0.4), inset 0 1px 0 rgba(255,255,255,0.03);
+  --shadow-ring-green: 0 0 0 2px rgba(74,222,128,0.18);
+  --shadow-ring-purple: 0 0 0 2px rgba(167,139,250,0.22);
+  --shadow-ring-red: 0 0 0 3px rgba(248,113,113,0.18);
+  --shadow-active-green: 0 0 0 1px rgba(74,222,128,0.45), 0 0 16px rgba(74,222,128,0.12), inset 0 1px 0 rgba(255,255,255,0.04);
   --shadow-xl: 0 16px 32px rgba(0,0,0,0.5);
 }
 
@@ -224,7 +224,7 @@ body {
 }
 
 ::selection {
-  background: rgba(88,201,138,0.25);
+  background: rgba(74,222,128,0.25);
   color: var(--ink);
 }
 
@@ -249,13 +249,13 @@ body {
   margin-top: 6px;
   padding: 8px 12px;
   border-radius: var(--radius-sm);
-  background: var(--surface2);
-  border: 1px solid var(--border);
+  background: rgba(167,139,250,0.05);
+  border: 1px solid rgba(167,139,250,0.16);
   flex-wrap: wrap;
   transition: border-color var(--transition-base);
 }
 .wa-avg-total-box:hover {
-  border-color: var(--border-hover);
+  border-color: rgba(167,139,250,0.32);
 }
 .wa-atb-left {
   display: flex;
@@ -265,17 +265,17 @@ body {
 .wa-atb-label {
   font-size: .7rem;
   font-weight: 600;
-  color: var(--ink-muted);
+  color: var(--accent3);
 }
 .wa-atb-hint {
   font-size: .68rem;
-  color: var(--ink-dim);
+  color: var(--ink-muted);
 }
 .wa-atb-base {
   font-family: var(--font-mono);
   font-size: .95rem;
   font-weight: 600;
-  color: var(--ink);
+  color: var(--accent3);
 }
 
 /* ── Wild Bolt box ── */
@@ -286,12 +286,12 @@ body {
   margin-top: 6px;
   padding: 8px 12px;
   border-radius: var(--radius-sm);
-  background: var(--surface2);
-  border: 1px solid var(--border);
+  background: rgba(251,191,36,0.05);
+  border: 1px solid rgba(251,191,36,0.18);
   transition: border-color var(--transition-base);
 }
 .da-wild-bolt-box:hover {
-  border-color: var(--border-hover);
+  border-color: rgba(251,191,36,0.34);
 }
 .da-wb-row {
   display: flex;
@@ -301,13 +301,13 @@ body {
 .da-wb-header {
   font-size: .72rem;
   font-weight: 600;
-  color: var(--ink);
+  color: #fbbf24;
   flex: 1;
 }
 .da-wb-btn {
-  background: var(--surface3);
-  border: 1px solid var(--border);
-  color: var(--ink-muted);
+  background: rgba(251,191,36,0.1);
+  border: 1px solid rgba(251,191,36,0.22);
+  color: #fbbf24;
   font-size: .72rem;
   padding: 2px 8px;
   border-radius: var(--radius-sm);
@@ -317,8 +317,8 @@ body {
   transition: background-color var(--transition-fast), border-color var(--transition-fast);
 }
 .da-wb-btn:hover {
-  background: var(--surface4);
-  border-color: var(--border-hover);
+  background: rgba(251,191,36,0.2);
+  border-color: rgba(251,191,36,0.42);
 }
 .da-wb-line {
   font-size: .68rem;

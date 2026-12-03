@@ -628,7 +628,7 @@ function weaponMatchesFilter(item: any): boolean {
   let showPerksPanel = true
   let showPotionsDrawer = false
   let potionBtnEl: HTMLButtonElement | null = null
-  let potionPopPos = { top: 0, left: 0 }
+  let potionPopPos = { top: '0px', bottom: 'auto', left: 0 }
   let toastOffsetTop = 16
   let activePerksTab: 'perks' | 'boosts' = 'perks'
   let activeDetailsTab: 'selection' | 'weapon' = 'selection'
@@ -2275,7 +2275,7 @@ $: _appWaAvgTotal = (() => {
                       <Badge color="#34d399" size="sm">CD: {_waCooldown}s</Badge>
                     {/if}
                     {#if !waAvailable}
-                      <Badge color="#e0736f" size="sm"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> Req. not met</Badge>
+                      <Badge color="#f87171" size="sm"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> Req. not met</Badge>
                     {/if}
                   </div>
                 </div>
@@ -2316,7 +2316,7 @@ $: _appWaAvgTotal = (() => {
               <span class="perk-count-badge">{perkRows.length}</span>
             </button>
             <button class="perks-collapse-btn" on:click={() => showPerksPanel = !showPerksPanel}>
-              {showPerksPanel ? '?' : '?'}
+              {showPerksPanel ? '▲' : '▼'}
             </button>
           </div>
 
@@ -2700,7 +2700,7 @@ $: _appWaAvgTotal = (() => {
         {:else}
           <Badge color="#34d399" size="sm">CD: {_waCooldown}s</Badge>
         {/if}
-        {#if !waAvailable}<Badge color="#e0736f" size="sm"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> Req. not met</Badge>{/if}
+        {#if !waAvailable}<Badge color="#f87171" size="sm"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> Req. not met</Badge>{/if}
       </div>
     </div>
     <p class="wa-desc">{selectedWA.description}</p>
@@ -2892,7 +2892,7 @@ $: _appWaAvgTotal = (() => {
           {@const isOn = $build.cdrToggles?.[perkName] !== false}
           <button class="cdr-toggle-chip" class:cdr-toggle-chip--off={!isOn}
             on:click={() => toggleCdrPerk(perkName)}>
-            {isOn ? '?' : '?'} {perkName}
+            {isOn ? '✓' : '✕'} {perkName}
           </button>
         {/each}
       </div>
@@ -3162,10 +3162,16 @@ $: _appWaAvgTotal = (() => {
       if (!showPotionsDrawer && potionBtnEl) {
         const r = potionBtnEl.getBoundingClientRect()
         const popW = 220
+        const gap = 6
+        const popH = 200
         let left = r.left
         if (left + popW > window.innerWidth - 8) left = window.innerWidth - popW - 8
         if (left < 8) left = 8
-        potionPopPos = { top: r.bottom + 6, left }
+        // FAB sits at the bottom of the viewport: open upward when below would overflow
+        const above = r.bottom + popH > window.innerHeight && r.top > popH
+        potionPopPos = above
+          ? { top: 'auto', bottom: `${window.innerHeight - r.top + gap}px`, left }
+          : { top: `${r.bottom + gap}px`, bottom: 'auto', left }
       }
       showPotionsDrawer = !showPotionsDrawer
     }}>
@@ -3175,7 +3181,7 @@ $: _appWaAvgTotal = (() => {
 
   {#if showPotionsDrawer}
     <div class="sg-potion-popover" transition:fade={{ duration: 120 }}
-      style="top:{potionPopPos.top}px; left:{potionPopPos.left}px">
+      style="top:{potionPopPos.top}; bottom:{potionPopPos.bottom}; left:{potionPopPos.left}px">
       <div class="sg-potion-popover-head">
         <span class="sg-potion-popover-title">Potions</span>
         <button class="sg-potion-popover-close" on:click={() => showPotionsDrawer = false}><i class="fa fa-times" aria-hidden="true"></i></button>
@@ -3196,7 +3202,7 @@ $: _appWaAvgTotal = (() => {
                 build.update(s => ({...s, potion2: potion.name}))
               }
             }}>
-            <span class="sg-potion-toggle-dot" style="background: {active ? potion.color : 'var(--ink-muted)'}"></span>
+            <span class="sg-potion-toggle-dot" style="background: {potion.color}; opacity: {active ? 1 : .45}"></span>
             <span class="sg-potion-toggle-name">{potion.name}</span>
           </button>
         {/each}
@@ -3444,6 +3450,8 @@ $: _appWaAvgTotal = (() => {
   .sg-potion-popover {
     position: fixed; z-index: 800;
     width: 220px;
+    max-height: calc(100dvh - 16px);
+    overflow-y: auto;
     background: var(--surface2);
     border: 1px solid rgba(168,85,247,.3);
     border-radius: 10px;
@@ -3605,7 +3613,7 @@ $: _appWaAvgTotal = (() => {
   gap: 6px;
 }
 .ss-header::before {
-  content: '?';
+  content: '◈';
   font-size: .55rem;
   opacity: .45;
 }
@@ -4927,34 +4935,34 @@ $: _appWaAvgTotal = (() => {
 .shrine-btn-inline:hover { border-color: var(--border-hover); color: var(--ink); opacity: 1; }
 .shrine-btn-inline--active,
 .shrine-btn-inline--active:hover {
-  background: var(--surface4);
-  border-color: var(--border-hover);
-  color: var(--ink);
+  background: color-mix(in srgb, var(--weapon-combined) 12%, transparent);
+  border-color: color-mix(in srgb, var(--weapon-combined) 45%, transparent);
+  color: var(--weapon-combined);
   box-shadow: none;
 }
-.shrine-btn-inline--active .shrine-icon-sm { filter: none; color: var(--accent); }
+.shrine-btn-inline--active .shrine-icon-sm { filter: none; color: var(--weapon-combined); }
 .shrine-label-sm { letter-spacing: 0; }
 .shrine-state-sm { font-size: .68rem; color: var(--ink-dim); }
-.shrine-btn-inline--active .shrine-state-sm { color: var(--accent); font-weight: 500; }
+.shrine-btn-inline--active .shrine-state-sm { color: var(--weapon-combined); font-weight: 500; }
 .shrine-hint-sm { font-size: .68rem; color: var(--ink-dim); }
 
 .summary-stats {
   background: var(--surface2);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  scrollbar-color: rgba(230,238,232,.14) transparent;
+  scrollbar-color: rgba(255,255,255,.14) transparent;
   box-shadow: none;
 }
 .summary-stats:hover { border-color: var(--border); }
 .summary-stats::-webkit-scrollbar { width: 8px; }
 .summary-stats::-webkit-scrollbar-thumb {
-  background: rgba(230,238,232,.14);
+  background: rgba(255,255,255,.14);
   border-radius: 999px;
   border: 2px solid transparent;
   background-clip: padding-box;
 }
 .summary-stats::-webkit-scrollbar-thumb:hover {
-  background: rgba(230,238,232,.22);
+  background: rgba(255,255,255,.22);
   border: 2px solid transparent;
   background-clip: padding-box;
 }
@@ -4988,7 +4996,7 @@ $: _appWaAvgTotal = (() => {
   bottom: 20px;
   right: 20px;
   background: var(--surface2);
-  border: 1px solid var(--border);
+  border: 1px solid rgba(168,85,247,.28);
   color: var(--ink-muted);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-md);
@@ -4996,12 +5004,12 @@ $: _appWaAvgTotal = (() => {
 }
 .sg-potion-fab:hover,
 .sg-potion-fab--active {
-  background: var(--surface3);
-  border-color: var(--border-hover);
+  background: color-mix(in srgb, #a855f7 12%, var(--surface2));
+  border-color: rgba(168,85,247,.45);
   color: var(--ink);
 }
-.sg-potion-fab-icon { color: var(--ink-muted); }
-.sg-potion-fab--active .sg-potion-fab-icon { color: var(--accent); }
+.sg-potion-fab-icon { color: #c27aff; }
+.sg-potion-fab--active .sg-potion-fab-icon { color: #c27aff; }
 .sg-potion-fab-label { letter-spacing: 0; font-weight: 500; }
 .sg-potion-popover {
   background: var(--surface);
@@ -5028,9 +5036,14 @@ $: _appWaAvgTotal = (() => {
 }
 .details-tabs-header .details-tab:hover { color: var(--ink); }
 .details-tabs-header .details-tab--active {
-  color: var(--ink);
-  background: transparent;
-  box-shadow: inset 0 -1px 0 var(--accent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.details-tabs-header .details-tab--active:nth-child(2) {
+  color: var(--weapon-blade);
+  background: color-mix(in srgb, var(--weapon-blade) 7%, transparent);
+  box-shadow: inset 0 -2px 0 var(--weapon-blade);
 }
 .details-collapse-btn {
   color: var(--ink-muted);
@@ -5046,19 +5059,38 @@ $: _appWaAvgTotal = (() => {
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
 }
+.detail-card.weapon-card--blade {
+  background: color-mix(in srgb, var(--weapon-blade) 6%, var(--surface2));
+  border-color: color-mix(in srgb, var(--weapon-blade) 30%, transparent);
+}
+.detail-card.weapon-card--handle {
+  background: color-mix(in srgb, var(--weapon-handle) 6%, var(--surface2));
+  border-color: color-mix(in srgb, var(--weapon-handle) 28%, transparent);
+}
+.detail-card.weapon-card--glove {
+  background: color-mix(in srgb, var(--monk-glove) 6%, var(--surface2));
+  border-color: color-mix(in srgb, var(--monk-glove) 30%, transparent);
+}
+.detail-card.weapon-card--essence {
+  background: color-mix(in srgb, var(--monk-essence) 6%, var(--surface2));
+  border-color: color-mix(in srgb, var(--monk-essence) 30%, transparent);
+}
 .detail-type {
   font-size: .72rem;
   font-weight: 500;
   letter-spacing: 0;
   text-transform: none;
-  color: var(--ink-muted);
+  color: var(--accent);
 }
 .detail-name { font-size: .86rem; font-weight: 600; color: var(--ink); }
 .detail-desc { font-size: .78rem; color: var(--ink-muted); line-height: 1.5; }
 .stat-row { font-size: .78rem; }
 .stat-row > span:first-child { color: var(--ink-muted); }
-.stat-val { color: var(--ink); font-weight: 500; font-variant-numeric: tabular-nums; }
-.detail-card--infusion { border-color: var(--border); }
+.stat-val { color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+.detail-card--infusion {
+  background: color-mix(in srgb, var(--infusion) 5%, var(--surface2));
+  border-color: var(--infusion-border);
+}
 .inf-bridge-icon { color: var(--ink-dim); letter-spacing: 0; text-transform: none; }
 
 .swap-mode-banner {
@@ -5082,15 +5114,16 @@ $: _appWaAvgTotal = (() => {
 .wa-chip { border-color: color-mix(in srgb, var(--accent3) 22%, var(--border)); background: color-mix(in srgb, var(--accent3) 8%, var(--surface3)); color: var(--ink-muted); }
 .wa-chip:hover { border-color: color-mix(in srgb, var(--accent3) 40%, var(--border)); color: var(--ink); }
 .wa-chip--active { background: color-mix(in srgb, var(--accent3) 16%, var(--surface3)); border-color: var(--accent3); color: var(--ink); }
-.enchant-tag { background: var(--surface3); border-color: var(--border); color: var(--ink-muted); }
-.scaling-pill { background: var(--surface3); border-color: var(--border); }
+.enchant-tag { background: color-mix(in srgb, var(--accent3) 12%, transparent); border-color: color-mix(in srgb, var(--accent3) 28%, transparent); color: var(--accent3); }
+.scaling-pill { background: color-mix(in srgb, var(--accent3) 10%, var(--surface3)); border-color: color-mix(in srgb, var(--accent3) 24%, transparent); }
+.scaling-pill.scaling-pill--boosted { background: color-mix(in srgb, var(--weapon-combined) 9%, transparent); border-color: color-mix(in srgb, var(--weapon-combined) 34%, transparent); }
 .corruption-title { color: var(--ink); }
 .corruption-effect-chip--dur { background: var(--surface3); border-color: var(--border); color: var(--ink-muted); }
 .iep-cat-btn:hover { border-color: var(--border-hover); color: var(--ink); }
 .iep-cat-btn--active { background: var(--surface4); border-color: var(--border-hover); color: var(--ink); }
 .iep-swap-btn { background: var(--surface3); border-color: var(--border); color: var(--ink-muted); }
 .iep-swap-btn:hover { background: var(--surface4); border-color: var(--border-hover); }
-.perk-row--enchant { background: var(--surface2); }
+.perk-row--enchant { background: color-mix(in srgb, var(--accent3) 7%, transparent); }
 
 @media (max-width: 640px) {
   .panel { padding: 16px; }

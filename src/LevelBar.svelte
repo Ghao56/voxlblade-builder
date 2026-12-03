@@ -92,8 +92,8 @@
   $: thumbPos  = fillFrac * 100
   $: thresholdFrac = hpThreshold != null ? Math.min(1, (effectiveMaxHP / baseMaxHP) * (hpThreshold / 100)) : 0
 
-  $: barColor = fillPct > 50 ? '#58c98a' : fillPct > 25 ? '#d6b05a' : '#e0736f'
-  $: barGlow  = fillPct > 50 ? 'rgba(88,201,138,0.35)' : fillPct > 25 ? 'rgba(214,176,90,0.35)' : 'rgba(224,115,111,0.35)'
+  $: barColor = fillPct > 50 ? '#4ade80' : fillPct > 25 ? '#facc15' : '#f87171'
+  $: barGlow  = fillPct > 50 ? 'rgba(74,222,128,0.5)' : fillPct > 25 ? 'rgba(250,204,21,0.5)' : 'rgba(248,113,113,0.5)'
 </script>
 
 <svelte:window on:mousemove={onMouseMove} on:mouseup={onMouseUp} />
@@ -127,12 +127,12 @@
         <span class="lb-hp-sep">/</span>
         <span class="lb-hp-max">{effectiveMaxHP}</span>
         {#if shieldCount > 0}
-          <Badge color="#58a6d8" size="xs" title="Max shield HP (temporary HP){protToShield > 0 ? ` — includes +${protToShield} from Protection` : ''}">
+          <Badge color="#38bdf8" size="xs" title="Max shield HP (temporary HP){protToShield > 0 ? ` — includes +${protToShield} from Protection` : ''}">
             <i class="fa fa-shield"></i> +{shieldCount}
           </Badge>
         {/if}
         {#if hpLoss < 0}
-          <Badge color="#e0736f" size="xs" title="Negative Protection lowers max HP — shield does not offset it">
+          <Badge color="#f87171" size="xs" title="Negative Protection lowers max HP — shield does not offset it">
             <i class="fa fa-warning"></i> {hpLoss} max HP
           </Badge>
         {/if}
@@ -194,8 +194,8 @@
     display: flex;
     align-items: center;
     gap: 4px;
-    background: var(--surface2);
-    border: 1px solid var(--border);
+    background: rgba(74,222,128,0.08);
+    border: 1px solid rgba(74,222,128,0.28);
     border-radius: var(--radius-sm);
     padding: 4px 8px;
     flex-shrink: 0;
@@ -205,13 +205,14 @@
     font-weight: 500;
     letter-spacing: 0;
     text-transform: none;
-    color: var(--ink-dim);
+    color: var(--accent);
+    opacity: .75;
   }
   .lb-lv-num {
     font-family: var(--font-mono);
     font-size: .9rem;
     font-weight: 600;
-    color: var(--ink);
+    color: var(--accent);
     background: none;
     border: none;
     padding: 0;
@@ -222,7 +223,7 @@
     transition: color .12s;
   }
   .lb-lv-num:hover {
-    color: var(--accent);
+    color: #86efac;
   }
   .lb-lv-input {
     font-family: var(--font-mono);
@@ -293,8 +294,9 @@
     transition: border-color .15s ease;
   }
   .lb-bar-track:hover {
-    border-color: var(--border-hover);
-    box-shadow: inset 0 1px 0 rgba(0,0,0,0.35);
+    border-color: color-mix(in srgb, var(--bar-color) 45%, transparent);
+    box-shadow: inset 0 1px 0 rgba(0,0,0,0.35),
+                0 0 9px color-mix(in srgb, var(--bar-glow) 40%, transparent);
   }
   .lb-bar-track:active {
     cursor: grabbing;
@@ -318,7 +320,9 @@
     min-width: 0;
     overflow: hidden;
     z-index: 2;
+    filter: saturate(1.15) brightness(1.05);
     background: var(--bar-color);
+    box-shadow: 0 0 8px var(--bar-glow), inset 0 1px 0 rgba(255,255,255,0.2);
     transition: width var(--duration-smooth) var(--ease-out),
                 background var(--duration-normal) var(--ease-out);
   }

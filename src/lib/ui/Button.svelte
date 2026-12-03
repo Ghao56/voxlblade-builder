@@ -80,22 +80,70 @@
     font-size: var(--text-sm-plus);
   }
 
-  /* Variants: semantic text only, chrome stays neutral */
-  .ui-btn--positive { color: var(--accent); }
-  .ui-btn--positive:hover { color: var(--accent); }
-  .ui-btn--positive.ui-btn--active { color: var(--accent); border-color: var(--accent-dim); }
+  /* Variants: semantic color on a tinted surface */
+  .ui-btn--positive {
+    background: color-mix(in srgb, var(--accent) 9%, transparent);
+    border-color: color-mix(in srgb, var(--accent) 28%, transparent);
+    color: var(--accent);
+  }
+  .ui-btn--positive:hover {
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+    color: var(--accent);
+  }
+  .ui-btn--positive.ui-btn--active {
+    background: color-mix(in srgb, var(--accent) 20%, transparent);
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+    color: var(--accent);
+  }
 
-  .ui-btn--negative { color: var(--neg); }
-  .ui-btn--negative:hover { color: var(--neg); }
-  .ui-btn--negative.ui-btn--active { color: var(--neg); border-color: var(--neg-dim); }
+  .ui-btn--negative {
+    background: color-mix(in srgb, var(--neg) 9%, transparent);
+    border-color: color-mix(in srgb, var(--neg) 28%, transparent);
+    color: var(--neg);
+  }
+  .ui-btn--negative:hover {
+    background: color-mix(in srgb, var(--neg) 16%, transparent);
+    border-color: color-mix(in srgb, var(--neg) 45%, transparent);
+    color: var(--neg);
+  }
+  .ui-btn--negative.ui-btn--active {
+    background: color-mix(in srgb, var(--neg) 20%, transparent);
+    border-color: color-mix(in srgb, var(--neg) 55%, transparent);
+    color: var(--neg);
+  }
 
-  .ui-btn--warning { color: var(--accent2); }
-  .ui-btn--warning:hover { color: var(--accent2); }
-  .ui-btn--warning.ui-btn--active { color: var(--accent2); border-color: var(--accent2); }
+  .ui-btn--warning {
+    background: color-mix(in srgb, var(--accent2) 9%, transparent);
+    border-color: color-mix(in srgb, var(--accent2) 28%, transparent);
+    color: var(--accent2);
+  }
+  .ui-btn--warning:hover {
+    background: color-mix(in srgb, var(--accent2) 16%, transparent);
+    border-color: color-mix(in srgb, var(--accent2) 45%, transparent);
+    color: var(--accent2);
+  }
+  .ui-btn--warning.ui-btn--active {
+    background: color-mix(in srgb, var(--accent2) 20%, transparent);
+    border-color: color-mix(in srgb, var(--accent2) 55%, transparent);
+    color: var(--accent2);
+  }
 
-  .ui-btn--info { color: var(--infusion); }
-  .ui-btn--info:hover { color: var(--infusion); }
-  .ui-btn--info.ui-btn--active { color: var(--infusion); border-color: var(--infusion-border); }
+  .ui-btn--info {
+    background: color-mix(in srgb, var(--infusion) 9%, transparent);
+    border-color: color-mix(in srgb, var(--infusion) 26%, transparent);
+    color: var(--infusion);
+  }
+  .ui-btn--info:hover {
+    background: color-mix(in srgb, var(--infusion) 16%, transparent);
+    border-color: color-mix(in srgb, var(--infusion) 45%, transparent);
+    color: var(--infusion);
+  }
+  .ui-btn--info.ui-btn--active {
+    background: color-mix(in srgb, var(--infusion) 20%, transparent);
+    border-color: color-mix(in srgb, var(--infusion) 55%, transparent);
+    color: var(--infusion);
+  }
 
   .ui-btn--neutral {
     background: transparent;

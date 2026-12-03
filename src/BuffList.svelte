@@ -716,14 +716,14 @@ $: groupedBuffs = (() => {
   }
   .bl-tab:hover { color: var(--ink, #e8e4da); }
   .bl-tab--active {
-    color: var(--accent, #58c98a);
-    border-bottom-color: var(--accent, #58c98a);
-    background: transparent;
+    color: var(--accent, #4ade80);
+    border-bottom-color: var(--accent, #4ade80);
+    background: color-mix(in srgb, var(--accent) 6%, transparent);
   }
   .bl-tab--active:nth-child(2) {
-    color: var(--neg, #e0736f);
-    border-bottom-color: var(--neg, #e0736f);
-    background: transparent;
+    color: var(--neg, #f87171);
+    border-bottom-color: var(--neg, #f87171);
+    background: color-mix(in srgb, var(--neg) 6%, transparent);
   }
 
   .bl-tab-dot {
