@@ -101,7 +101,7 @@ export function applyEnchantmentsToSlot(
       }
     }
     currentStats = applyUpgrade(currentStats, upgradeLevel, keepNegativeStats)
-    for (const k in frozen) currentStats[k] = frozen[k]
+    for (const k of Object.keys(frozen) as StatKey[]) currentStats[k] = frozen[k]
     if (currentStats.armorPenetration !== preUpgradeArmorPen) {
       currentStats.armorPenetration = preUpgradeArmorPen
     }
