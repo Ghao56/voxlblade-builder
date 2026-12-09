@@ -2197,7 +2197,7 @@ $: _appWaAvgTotal = (() => {
                         Swap Equipment
                       </Button>
                     {/if}
-                    <button class="iep-close-btn" on:click={() => inlineEnchantSlot = null}><i class="fa fa-times" aria-hidden="true"></i></button>
+                    <button class="iep-close-btn" aria-label="Close" on:click={() => inlineEnchantSlot = null}><i class="fa fa-times" aria-hidden="true"></i></button>
                   </div>
                 </div>
                 <div class="iep-slots">
@@ -3184,7 +3184,7 @@ $: _appWaAvgTotal = (() => {
       style="top:{potionPopPos.top}; bottom:{potionPopPos.bottom}; left:{potionPopPos.left}px">
       <div class="sg-potion-popover-head">
         <span class="sg-potion-popover-title">Potions</span>
-        <button class="sg-potion-popover-close" on:click={() => showPotionsDrawer = false}><i class="fa fa-times" aria-hidden="true"></i></button>
+        <button class="sg-potion-popover-close" aria-label="Close" on:click={() => showPotionsDrawer = false}><i class="fa fa-times" aria-hidden="true"></i></button>
       </div>
       <div class="sg-potion-toggle-list">
         {#each POTIONS as potion}
@@ -4615,16 +4615,6 @@ $: _appWaAvgTotal = (() => {
   color: var(--ink-muted) !important;
 }
 
-:global(.share-card) .sg-cell.sg-armor-dragging .sg-cell:not(.sg-selected):not(.sg-valid-target):not(.sg-clone-target):not(.sg-drop-target):not(.sg-weapon):not(.sg-race):not(.sg-guild) {
-  opacity: .35 !important;
-  cursor: not-allowed !important;
-}
-
-:global(.share-card) .sg-cell.sg-ring-dragging .sg-cell:not(.sg-selected):not(.sg-valid-target):not(.sg-clone-target):not(.sg-drop-target):not(.sg-weapon):not(.sg-race):not(.sg-guild) {
-  opacity: .35 !important;
-  cursor: not-allowed !important;
-}
-
 :global(.share-card) .sg-selected {
   background: rgba(251,191,36,.3) !important;
   border-color: rgba(251,191,36,.8) !important;
@@ -4645,17 +4635,6 @@ $: _appWaAvgTotal = (() => {
   background: rgba(56,189,248,.35) !important;
   border-color: rgba(56,189,248,.9) !important;
 }
-
-:global(.share-card) .sg-label.sg-weapon { color: var(--weapon-blade) !important; }
-:global(.share-card) .sg-label.sg-armor { color: var(--accent) !important; }
-:global(.share-card) .sg-label.sg-infusion { color: var(--infusion) !important; }
-:global(.share-card) .sg-label.sg-blade { color: var(--weapon-blade) !important; }
-:global(.share-card) .sg-label.sg-handle { color: var(--weapon-handle) !important; }
-:global(.share-card) .sg-label.sg-item { color: var(--accent3) !important; }
-:global(.share-card) .sg-label.sg-race { color: var(--infusion) !important; }
-:global(.share-card) .sg-label.sg-guild { color: var(--accent2) !important; }
-:global(.share-card) .sg-label.sg-monk-glove { color: var(--monk-glove) !important; }
-:global(.share-card) .sg-label.sg-monk-essence { color: var(--monk-essence) !important; }
 
 :global(.share-card) .sg-upgrade-btn {
   display: inline-flex !important;
@@ -4901,13 +4880,6 @@ $: _appWaAvgTotal = (() => {
   text-transform: none;
   color: var(--ink-muted);
 }
-.sg-label.sg-weapon, .sg-label.sg-blade { color: var(--weapon-blade); }
-.sg-label.sg-armor, .sg-label.sg-handle { color: var(--weapon-handle); }
-.sg-label.sg-infusion { color: var(--infusion); }
-.sg-label.sg-item, .sg-label.sg-race { color: var(--accent3); }
-.sg-label.sg-guild { color: var(--accent2); }
-.sg-label.sg-monk-glove { color: var(--monk-glove); }
-.sg-label.sg-monk-essence { color: var(--monk-essence); }
 .sg-value { font-size: .86rem; font-weight: 500; color: var(--ink); }
 .sg-cell.sg-empty .sg-value { color: var(--ink-dim); }
 .sg-sub { font-size: .72rem; color: var(--ink-dim); }
